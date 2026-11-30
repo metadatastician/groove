@@ -22,6 +22,9 @@ cargo test --workspace        # runs the conformance suite (and everything else)
 
 An implementation claims a level by passing every MUST at that level and all
 levels below it, exercised against a live instance.
+These levels measure active HTTP providers. A passive producer can exercise
+the JSON manifest contract independently by generating its static file and
+running `groove validate` (SPEC §2.1.1 and §2.1.4).
 
 == Level 1: Groove-Aware (discovery)
 
