@@ -14,10 +14,11 @@ async function readYaml(path) {
   return Bun.YAML.parse(await Bun.file(join(root, path)).text());
 }
 
-const [dependabot, codeql, scorecard] = await Promise.all([
+const [dependabot, codeql, scorecard, actionsLock] = await Promise.all([
   readYaml(".github/dependabot.yml"),
   readYaml(".github/workflows/codeql.yml"),
   readYaml(".github/workflows/scorecard.yml"),
+  readYaml(".github/workflows/actions.lock"),
 ]);
 
 function dependabotUpdate(ecosystem) {
@@ -65,21 +66,22 @@ test("CodeQL actions are immutable and checkout credentials are not persisted", 
   assert.ok(initialize, "CodeQL workflow must initialize analysis");
   assert.ok(analyze, "CodeQL workflow must perform analysis");
 
-  assert.equal(
-    checkout.uses,
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-  );
   assert.equal(checkout.with?.["persist-credentials"], false);
-  assert.equal(
-    initialize.uses,
-    "github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
-  );
-  assert.equal(
-    analyze.uses,
-    "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
-  );
-
-  for (const step of [checkout, initialize, analyze]) assertCommitPinned(step.uses);
+  const locked = actionsLock.workflows[".github/workflows/codeql.yml"];
+  for (const [step, action] of [
+    [checkout, "actions/checkout"],
+    [initialize, "github/codeql-action/init"],
+    [analyze, "github/codeql-action/analyze"],
+  ]) {
+    assertCommitPinned(step.uses);
+    const [name, sha] = step.uses.split("@");
+    assert.equal(name, action);
+    const repository = action.split("/").slice(0, 2).join("/");
+    const pin = `${repository}@${sha}`;
+    assert.ok(locked.includes(pin), `${pin} must be locked for the CodeQL workflow`);
+    assert.equal(actionsLock.dependencies[pin]?.commit, `sha1-${sha}`);
+  }
+  assert.equal(initialize.uses.split("@")[1], analyze.uses.split("@")[1]);
 });
 
 test("Scorecard runs on its scheduled, push, and manual entry points", () => {

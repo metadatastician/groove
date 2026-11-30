@@ -14,7 +14,7 @@ repository = "https://github.com/hyperpolymath/groove-protocol"
 anyhow = "1"
 base64 = "0.22"
 clap = { version = "4", features = ["derive"] }
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 # The estate JSON canon (I-JSON + JCS), pinned to a commit of its main.
 # Move the rev deliberately; canonical bytes are part of the signature.
 ijson-jcs = { git = "https://github.com/hyperpolymath/ijson-jcs", rev = "f135af2e76ed5d310530055db1ede15057ba1e41" }
