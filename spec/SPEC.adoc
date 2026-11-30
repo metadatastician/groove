@@ -131,8 +131,18 @@ encoding:
 | `capabilities` | REQUIRED | Map of capability key → capability record. Each record carries a REQUIRED `type` (a registered capability type, see `registry/groove-registry.json`) and MAY carry `protocol` (a registered protocol type), `version`, and interface metadata
 | `consumes` | OPTIONAL | List of capability types this service consumes when available
 | `endpoints` | OPTIONAL | Map of endpoint name → URL; URL ports MUST agree with the service's registry assignment
+| `health` | OPTIONAL | String path to an HTTP health endpoint. A service without one omits this field.
 | `heartbeat` | OPTIONAL | Interval/timeout hints per §4.3
 |===
+
+A passive CLI can advertise the registered `cli` capability protocol without
+an HTTP listener. It omits `health` and `endpoints` when it exposes neither.
+The discovery default for an absent `mode` is `active`. Consumers MUST reject
+any present value other than the two strings in the table.
+
+Invocation hints (`invoke_patterns`) are tool-specific metadata outside the
+portable v1 fields. A portable producer omits them. See
+link:../examples/passive-manifest.json[the generated passive CLI fixture].
 
 A manifest with zero capabilities is valid but SHOULD be flagged by tooling:
 a service that offers nothing has no reason to speak Groove.

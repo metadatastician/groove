@@ -8,6 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -45,6 +46,19 @@ test("parseManifestJson rejects bad groove_version, id, capabilities shape", () 
 
 test("parseManifestJson rejects non-JSON", () => {
   assert.equal(GrooveClient.parseManifestJson("{ nope").ok, false);
+});
+
+test("discovery accepts the generated CLI manifest and rejects invalid root modes", async () => {
+  const text = readFileSync(new URL("../../../examples/passive-manifest.json", import.meta.url), "utf8");
+  const manifest = JSON.parse(text);
+  const probe = (body) => discovery.probeOne("http://127.0.0.1:1", async () => new Response(body));
+  assert.equal((await probe(text)).mode, "passive");
+  const omitted = { ...manifest };
+  delete omitted.mode;
+  assert.deepEqual(await probe(JSON.stringify(omitted)), omitted);
+  for (const invalid of ["hard", "Active", "", null, 0, false, [], {}]) {
+    assert.equal(await probe(JSON.stringify({ ...manifest, mode: invalid })), null);
+  }
 });
 
 // ---------------------------------------------------------------- unit: match

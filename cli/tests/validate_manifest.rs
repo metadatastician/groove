@@ -28,6 +28,35 @@ fn minimal_manifest_validates_clean() {
 }
 
 #[test]
+fn generated_passive_manifest_agrees_with_probe_and_validation() {
+    let text = include_str!("../../examples/passive-manifest.json");
+    assert!(validate_manifest_content(text, "passive.json").is_empty());
+    let mut manifest = parse_probed_manifest(text).expect("portable CLI manifest");
+    assert_eq!(manifest["mode"], "passive");
+    assert_eq!(manifest["capabilities"]["primary"]["protocol"], "cli");
+    for field in ["health", "endpoints", "invoke_patterns"] {
+        assert!(manifest.get(field).is_none(), "{field} should be omitted");
+    }
+    manifest["health"] = serde_json::Value::Null;
+    assert!(
+        validate_manifest_content(&manifest.to_string(), "passive.json")
+            .iter()
+            .any(|finding| finding.description.contains("health"))
+    );
+    manifest.as_object_mut().unwrap().remove("health");
+    for mode in [serde_json::json!("hard"), serde_json::Value::Null] {
+        manifest["mode"] = mode;
+        let text = manifest.to_string();
+        assert!(parse_probed_manifest(&text).is_none());
+        assert!(
+            validate_manifest_content(&text, "passive.json")
+                .iter()
+                .any(|finding| finding.description.contains("mode"))
+        );
+    }
+}
+
+#[test]
 fn unknown_capability_type_is_flagged() {
     let mutated = minimal_manifest().replace("\"attestation\"", "\"notacap\"");
     let findings = validate_manifest_content(&mutated, "mutated.json");

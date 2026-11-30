@@ -42,6 +42,12 @@ jobs:
         with:
           bun-version: "1.3.14"
       - run: cargo build --locked --workspace
+      - name: Regenerate and validate the portable passive manifest
+        run: |
+          project=$(mktemp -d)
+          target/debug/groove init --path "$project" --service-id passive-example --passive
+          cmp examples/passive-manifest.json "$project/.well-known/groove/manifest.json"
+          test "$(target/debug/groove validate --path "$project" --json)" = '[]'
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
