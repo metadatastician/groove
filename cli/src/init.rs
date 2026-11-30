@@ -96,18 +96,7 @@ pub fn run(
     manifest.insert("capabilities".into(), json!(capabilities));
     manifest.insert("consumes".into(), json!(info.suggested_consumes));
 
-    if is_passive {
-        // Add invoke_patterns for CLI tools
-        manifest.insert(
-            "invoke_patterns".into(),
-            json!({
-                "ci": format!("{} --ci --format json", service_id),
-                "local": format!("{} --interactive", service_id),
-                "mcp": format!("boj cartridge_invoke {}", service_id)
-            }),
-        );
-        manifest.insert("health".into(), json!(null));
-    } else {
+    if !is_passive {
         // Active service endpoints
         let mut endpoints = serde_json::Map::new();
         if let Some(p) = port {

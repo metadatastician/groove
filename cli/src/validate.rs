@@ -336,15 +336,24 @@ pub fn validate_manifest_content(content: &str, manifest_file: &str) -> Vec<Find
             check: "DOG-03".into(),
         });
     }
-    if manifest
-        .get("mode")
-        .is_some_and(|v| !matches!(v.as_str(), Some("active" | "passive")))
-    {
+    if !valid_discovery_mode(&manifest) {
         findings.push(Finding {
             file: Some(manifest_file.clone()),
             line: None,
             severity: "high".into(),
             description: "mode must be 'active' or 'passive'".into(),
+            check: "DOG-03".into(),
+        });
+    }
+
+    if manifest.get("health").is_some_and(|v| !v.is_string()) {
+        findings.push(Finding {
+            file: Some(manifest_file.clone()),
+            line: None,
+            severity: "high".into(),
+            description:
+                "health must be a string when present; omit it without an HTTP health endpoint"
+                    .into(),
             check: "DOG-03".into(),
         });
     }
@@ -417,6 +426,12 @@ pub fn validate_manifest_content(content: &str, manifest_file: &str) -> Vec<Find
     }
 
     findings
+}
+
+pub(crate) fn valid_discovery_mode(manifest: &serde_json::Value) -> bool {
+    manifest
+        .get("mode")
+        .is_none_or(|v| matches!(v.as_str(), Some("active" | "passive")))
 }
 
 /// Output findings as human-readable or JSON.

@@ -41,6 +41,9 @@
     if (manifest.groove_version !== "1") {
       errors.push('groove_version must be the string "1"');
     }
+    if (Object.hasOwn(manifest, "mode") && manifest.mode !== "active" && manifest.mode !== "passive") {
+      errors.push('mode must be "active" or "passive"');
+    }
     if (typeof manifest.service_id !== "string" || !/^[a-z][a-z0-9_-]*$/.test(manifest.service_id)) {
       errors.push("service_id missing or not matching ^[a-z][a-z0-9_-]*$");
     }

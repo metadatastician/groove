@@ -61,8 +61,10 @@ Generate a `.well-known/groove/manifest.json` for a repo.
 
 **Passive mode** (`--passive` or auto-detected):
 
-Generates a manifest with `"mode": "passive"` and `"invoke_patterns"` instead
-of `"endpoints"`. Detects CLI subcommands from clap/argparse definitions.
+Generates the portable v1 manifest defined in SPEC §2.1.1 with
+`"mode": "passive"`. A CLI without an HTTP listener omits endpoints and
+health. The invocation-pattern design below is a proposal for a tool-specific
+extension.
 
 === `groove validate [PATH]`
 

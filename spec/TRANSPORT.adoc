@@ -20,7 +20,9 @@ for reliable discovery across all operating systems and browser environments.
 === 1.1. Dual-Stack Binding (REQUIRED)
 
 Groove-aware services MUST bind to dual-stack sockets that accept both
-IPv4 and IPv6 connections.
+IPv4 and IPv6 connections when exposing the active provider endpoint.
+A passive CLI or library publishing a static manifest under SPEC §2.1.4
+has no listener to bind.
 
 **Preferred:** Bind to `[::]:PORT` with dual-stack enabled (the operating
 system default on Linux, macOS, and modern Windows). This creates a single

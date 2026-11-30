@@ -80,8 +80,10 @@ enforce it at compile time with dependent types.
 
 === 2.1. Capability Endpoint
 
-Every groove-aware system MUST expose an HTTP endpoint at its primary port
+An active provider MUST expose an HTTP endpoint at its primary port
 that responds to `GET /.well-known/groove` with a Groove Manifest.
+A passive CLI or library MAY publish its JSON manifest as the static file
+defined in §2.1.4 without opening a listener.
 
 [source,http]
 ----
@@ -131,16 +133,27 @@ encoding:
 | `capabilities` | REQUIRED | Map of capability key → capability record. Each record carries a REQUIRED `type` (a registered capability type, see `registry/groove-registry.json`) and MAY carry `protocol` (a registered protocol type), `version`, and interface metadata
 | `consumes` | OPTIONAL | List of capability types this service consumes when available
 | `endpoints` | OPTIONAL | Map of endpoint name → URL; URL ports MUST agree with the service's registry assignment
+| `health` | OPTIONAL | String path to an HTTP health endpoint. A service without one omits this field.
 | `heartbeat` | OPTIONAL | Interval/timeout hints per §4.3
 |===
+
+A passive CLI can advertise the registered `cli` capability protocol without
+an HTTP listener. It omits `health` and `endpoints` when it exposes neither.
+The discovery default for an absent `mode` is `active`. Consumers MUST reject
+any present value other than the two strings in the table.
+
+Invocation hints (`invoke_patterns`) are tool-specific metadata outside the
+portable v1 fields. A portable producer omits them. See
+link:../examples/passive-manifest.json[the generated passive CLI fixture].
 
 A manifest with zero capabilities is valid but SHOULD be flagged by tooling:
 a service that offers nothing has no reason to speak Groove.
 
 ==== 2.1.2. JSON encoding — `application/groove+json` (REQUIRED)
 
-Every groove-aware system MUST be able to serve, and every consumer MUST be
-able to parse, the JSON encoding. `capabilities` is a JSON **object** (map),
+Active providers MUST serve the JSON encoding. Passive producers MUST publish
+the JSON encoding, and every consumer MUST be able to parse it.
+`capabilities` is a JSON **object** (map),
 not an array.
 
 [source,json]
@@ -221,7 +234,7 @@ survives the static-file deployment form (§2.1.4).
 Two deployment forms exist:
 
 . **Live endpoint** — `GET /.well-known/groove` served by the running
-  service (normative form; all lifecycle endpoints in §4 hang off this path).
+  active provider (all lifecycle endpoints in §4 hang off this path).
 . **Static file** — `.well-known/groove/manifest.json` committed in a
   repository or served by a static host; this is what `groove init`
   generates and `groove validate` checks. It carries the JSON encoding.

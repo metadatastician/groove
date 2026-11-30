@@ -348,7 +348,9 @@ pub async fn probe_groove(addr: &str, probe_timeout: Duration) -> Result<Option<
 /// not collapsed, so the listing never shows a `service_id` that another
 /// consumer of the same manifest would read differently.
 pub fn parse_probed_manifest(manifest_json: &str) -> Option<serde_json::Value> {
-    ijson_jcs::parse_json(manifest_json, ijson_jcs::JsonMode::Strict).ok()
+    ijson_jcs::parse_json(manifest_json, ijson_jcs::JsonMode::Strict)
+        .ok()
+        .filter(crate::validate::valid_discovery_mode)
 }
 
 /// Simple timestamp without pulling in chrono.
