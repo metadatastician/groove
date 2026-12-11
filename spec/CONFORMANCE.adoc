@@ -86,7 +86,8 @@ line item.
 === Level 3: Groove-Proven (target)
 
 . Capability interfaces defined in Idris2 with dependent types
-  (blocked on PROOFS-1, see `proofs/README.adoc`)
+  (the relocated proofs typecheck against the gossamer-era ABI; re-founding
+  them on Groove is PROOFS-1, see `proofs/README.adoc`)
 . Linear types for connection handles (the reference provider approximates
   linearity at runtime per CONF-L2-04)
 . C headers generated from the Idris2 ABI; Zig FFI layer for C-compatible

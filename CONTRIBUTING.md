@@ -1,49 +1,48 @@
+# Contributing to Groove
+
+## Development setup
+
+```bash
 # Clone the repository
 git clone https://github.com/metadatastician/groove.git
 cd groove
-
-# Using Nix (recommended for reproducibility)
-nix develop
-
-# Or using toolbox/distrobox
-toolbox create groove-dev
-toolbox enter groove-dev
-# Install dependencies manually
-
-# Verify setup
-just check   # or: cargo check / mix compile / etc.
-just test    # Run test suite
 ```
 
-### Repository Structure
+Prerequisites:
+
+- Rust via [rustup](https://rustup.rs); `rust-toolchain.toml` pins the
+  version. CI also needs the `rustfmt` and `clippy` components
+  (`rustup component add rustfmt clippy`).
+- A C linker (Debian/Ubuntu: `build-essential`).
+- Network access to GitHub on the first build: the `ijson-jcs` dependency is a
+  pinned git dependency.
+- [bun](https://bun.sh) 1.3.14 and [zig](https://ziglang.org) 0.14.1 (pinned in
+  `mise.toml`). With mise, run `mise install`; unless mise is activated in
+  your shell, then run the checks inside `mise exec -- bash` from the
+  repository root so `bun` and `zig` are on `PATH`.
+- `file` (used by `clients/browser-extension/tests/validate_structure.sh`).
+- For the proofs only: Idris2 v0.8.0 built with Chez Scheme (Debian/Ubuntu:
+  `chezscheme`, plus `libgmp-dev` to build Idris2); see
+  `.github/workflows/proofs.yml`.
+
+The main build and test checks (`.github/workflows/ci.yml` runs more, such
+as version-coherence and spec-conformance checks):
+
+```bash
+cargo build --locked --workspace
+cargo fmt --all --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+bun test clients/integration/provider.test.mjs
+bun test clients/browser-extension/tests/client.test.mjs
+bash clients/browser-extension/tests/validate_structure.sh
+(cd reference/ipv6t && zig build test)
 ```
-groove/
-├── src/                 # Source code (Perimeter 1-2)
-├── lib/                 # Library code (Perimeter 1-2)
-├── extensions/          # Extensions (Perimeter 2)
-├── plugins/             # Plugins (Perimeter 2)
-├── tools/               # Tooling (Perimeter 2)
-├── docs/                # Documentation (Perimeter 3)
-│   ├── architecture/    # ADRs, specs (Perimeter 2)
-│   └── proposals/       # RFCs (Perimeter 3)
-├── examples/            # Examples (Perimeter 3)
-├── spec/                # Spec tests (Perimeter 3)
-├── tests/               # Test suite (Perimeter 2-3)
-├── .well-known/         # Protocol files (Perimeter 1-3)
-├── .github/             # GitHub config (Perimeter 1)
-│   ├── ISSUE_TEMPLATE/
-│   └── workflows/
-├── CHANGELOG.md
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md      # This file
-├── GOVERNANCE.md
-├── LICENSE
-├── MAINTAINERS.md
-├── README.adoc
-├── SECURITY.md
-├── flake.nix            # Nix flake (Perimeter 1)
-└── Justfile             # Task runner (Perimeter 1)
-```
+
+`mise run test` runs the Rust and bun tests; `mise run proofs` runs the proof
+gate (set `PROOF_EVIDENCE_DIR` to an absolute directory first).
+
+See the Repository Map in `README.adoc` for what each directory holds.
 
 ---
 
@@ -58,7 +57,7 @@ groove/
 
 **When reporting**:
 
-Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) and include:
+Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.yml) and include:
 
 - Clear, descriptive title
 - Environment details (OS, versions, toolchain)
@@ -69,13 +68,13 @@ Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) and include:
 ### Suggesting Features
 
 **Before suggesting**:
-1. Check the [roadmap](ROADMAP.md) if available
+1. Check `READINESS.md` and `CHANGELOG.md`
 2. Search existing issues and discussions
 3. Consider which perimeter the feature belongs to
 
 **When suggesting**:
 
-Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md) and include:
+Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml) and include:
 
 - Problem statement (what pain point does this solve?)
 - Proposed solution
@@ -114,6 +113,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 [optional body]
 
 [optional footer]
+```
 
 ## Signed commits
 
