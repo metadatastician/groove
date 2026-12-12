@@ -24,3 +24,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Zig build artifacts (reference/ipv6t/)
+/reference/ipv6t/.zig-cache/
+/reference/ipv6t/zig-out/

@@ -313,10 +313,10 @@ Consumers declare version constraints using the following syntax:
 
 === 3.3. Idris2 Type-Level Guarantees (aspirational)
 
-NOTE: *Status (2026-07-02):* the Idris2 modules in `proofs/` are relocated
-from gossamer and do not yet typecheck in this repository (task PROOFS-1;
-see `proofs/README.adoc`). This section specifies the *intended* type-level
-guarantees; no implementation currently delivers them. Conforming
+NOTE: *Status:* the Idris2 modules in `proofs/` are relocated from gossamer
+and typecheck in CI against vendored `Gossamer.ABI.*` modules; re-founding
+them on the Groove data model is task PROOFS-1 (see `proofs/README.adoc`).
+This section specifies the *intended* type-level guarantees; no implementation currently delivers them. Conforming
 implementations achieve the same properties via runtime validation (§3.4).
 
 The canonical representation of groove interfaces is in Idris2 with dependent

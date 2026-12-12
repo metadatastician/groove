@@ -25,17 +25,26 @@ property of the manifests, checked at handshake, not a config option.
 
 == Quick Example
 
+Building needs the Rust toolchain (via https://rustup.rs[rustup]; `rust-toolchain.toml`
+pins the version) and a C linker (on Debian/Ubuntu: `build-essential`). The
+first build fetches the `ijson-jcs` git dependency from GitHub.
+
 [source,bash]
 ----
-# Terminal 1: start the reference provider (this repo)
-groove-provider --port 6470
+# From the repository root (both terminals too): build the CLI (groove) and
+# the reference provider (groove-provider) into ./target
+cargo build --locked --release --target-dir target -p groove -p groove-provider
+
+# Terminal 1: start the reference provider (this repo) on its registry port, 6465
+./target/release/groove-provider
 
 # Terminal 2: probe for groove-aware services
-groove probe
+./target/release/groove probe
 ----
 
-The provider answers `GET /.well-known/groove` with its capability manifest;
-`groove probe` discovers it on both `[::1]` and `127.0.0.1`. Stop the provider —
+The provider answers `GET /.well-known/groove` with its capability manifest on
+`[::1]` and `127.0.0.1` (only `127.0.0.1` on hosts without IPv6 loopback);
+`groove probe` tries `[::1]` first and falls back to `127.0.0.1`. Stop the provider —
 consumers keep working; the capability disappears gracefully.
 
 == Design Principles
@@ -53,13 +62,12 @@ consumers keep working; the capability disappears gracefully.
 |===
 | `spec/` | The protocol specification: link:spec/SPEC.adoc[SPEC], link:spec/TRANSPORT.adoc[TRANSPORT], link:spec/IPV6T.adoc[IPV6T], link:spec/MODULARITY.adoc[MODULARITY], link:spec/INNERVATION-SIGNALS.adoc[INNERVATION-SIGNALS], link:spec/CONFORMANCE.adoc[CONFORMANCE] (executable checklist), link:spec/LAYERING.adoc[LAYERING] (aspirational cleave annex)
 | `registry/` | link:registry/groove-registry.json[groove-registry.json] — the single source of truth for ports, services, and capability types. All other port tables are generated from or validated against it.
-| `groove-core/` | Shared Rust library: manifest data model, registry, compatibility checking
-| `cli/` | `groove` CLI (init / validate / probe / registry / check-compat / mesh)
+| `cli/` | `groove` CLI (init / validate / probe / registry / check-compat / mesh), also the shared Rust library (`cli/src/lib.rs`): manifest validation, registry, probing
 | `provider/` | `groove-provider` — reference provider + the executable conformance suite
 | `clients/` | `browser-extension/` (Firefox MV2) and `js/groove-client.js` (shared client logic)
 | `harness/` | Browser-side harness for PanLL-style panels
 | `reference/ipv6t/` | GRV6 typed-frame reference implementation (Zig)
-| `proofs/` | Idris2 proof modules relocated from gossamer — **not yet decoupled or typechecked**; see link:proofs/README.adoc[proofs/README]
+| `proofs/` | Idris2 proof modules relocated from gossamer, typechecked by the `proofs` CI gate (still stated against the vendored `Gossamer.ABI.*` modules); see link:proofs/README.adoc[proofs/README]
 | `docs/` | Papers (`*.tex`), design docs, link:docs/decisions/[decision records], link:docs/REPO-LAYOUT.adoc[repo layout standard]
 | `examples/` | Example manifests (JSON and A2ML)
 |===
@@ -76,7 +84,7 @@ consumers keep working; the capability disappears gracefully.
 | Reference provider | Implements discovery + connect/heartbeat/disconnect/mesh lifecycle
 | GRV6 (Zig) | Has tests and bench; verified in CI only (zig job)
 | Browser extension | Firefox MV2, conformant dialect, generated port table
-| Proofs | Relocated, **not typechecked** — task PROOFS-1, allow-fail CI
+| Proofs | Relocated and typechecked in CI (`proofs` workflow, no allow-fail); re-founding on the Groove data model remains (task PROOFS-1)
 |===
 
 Consumers named in the papers and registry (Burble, Gossamer, VeriSimDB, Vext,
